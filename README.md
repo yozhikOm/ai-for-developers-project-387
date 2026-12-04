@@ -29,7 +29,7 @@ SQLite-база сбрасывается и заново засевается с
 
 ## Установка
 
-Требования: Node.js 24+ (см. `.nvmrc`), npm 11.
+Требования: Node.js 24.12+ (см. `engines` в `package.json`), npm 11.
 
 ```bash
 git clone https://github.com/yozhikOm/ai-for-developers-project-387.git

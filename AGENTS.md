@@ -14,8 +14,9 @@
 
 - `contract/` — TypeSpec-контракт API (`main.tsp`), единый источник правды
   (ADR 0003, 0004). Изменение API начинается с него, затем `npm run generate`.
-  Каталоги `generated/` (`contract/`, `apps/api/src/`, `apps/web/src/api/`) —
-  вывод генерации: коммитятся, руками не правятся, CI ловит дрейф.
+  Каталоги `contract/generated/`, `apps/api/src/generated/`,
+  `apps/web/src/api/generated/` — вывод генерации: коммитятся, руками не
+  правятся, CI ловит дрейф.
 - `apps/api` — backend: Fastify 5, TypeScript, нативный type stripping Node 24
   (без шага компиляции). `src/app.ts` — фабрика `buildApp()` (маршруты, статика),
   `src/index.ts` — точка входа (listen). Маршруты регистрирует `fastify-openapi-glue`
