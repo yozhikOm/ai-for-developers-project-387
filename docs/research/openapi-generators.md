@@ -27,6 +27,8 @@
 
 `openapi-ts` читает `openapi-ts.config.ts` в корне с двумя job'ами (клиент и
 сервер). Для Node 24 обязателен `output.module.extension: '.ts'` (см. ниже).
+Актуальный конфиг — в корне репозитория: `openapi-ts.config.ts` (web-SDK без
+копии спеки, API-типы + `source.json` для `fastify-openapi-glue`).
 
 Почему так:
 
@@ -154,7 +156,10 @@ options:
 - Статус в документации — **beta** ([Fastify plugin](https://heyapi.dev/docs/openapi/typescript/plugins/fastify)).
   Заявлена поддержка Fastify v5. Зависит только от `@hey-api/typescript`.
 - Генерирует `fastify.gen.ts` с `export type RouteHandlers = { <op>: RouteHandler<{ Params, Body, Querystring, Headers, Reply }> }`.
-  Импорты — `import type`, рантайм-кода нет.
+  Импорты — `import type`, рантайм-кода нет. (В этом репозитории сгенерированные
+  файлы лежат в `apps/api/src/generated/` и `apps/web/src/api/generated/`;
+  актуальная форма — `fastify.gen.ts`, `types.gen.ts`, `source.json` и
+  клиентские `sdk.gen.ts`/`client.gen.ts`/`core/`.)
 - Официальный пример — связка с `fastify-openapi-glue` через `serviceHandlers`
   ([examples/openapi-ts-fastify](https://github.com/hey-api/hey-api/tree/main/examples/openapi-ts-fastify)).
 
@@ -241,11 +246,10 @@ Workspace-пакет (`packages/contract`, `workspaces: ["apps/*", "packages/*"]
   `fastify-openapi-glue` — dependency `apps/api`;
 - TS-код генерируется прямо в потребителей и импортируется относительно:
   `apps/web/src/api/generated/`, `apps/api/src/generated/`;
-- runtime-стадии Dockerfile нужна одна строка:
-  `COPY contract/generated/openapi.yaml ./contract/generated/openapi.yaml`,
-  потому что glue читает спеку при старте. Можно и без неё: опция Hey API
-  `output.source: true` кладёт копию спеки `source.json` в каталог вывода
-  (`apps/api/src/generated/`), и её покрывает существующий `COPY apps/api`.
+- runtime-стадии Dockerfile не нужна отдельная строка для спеки: выбрана опция
+  Hey API `output.source: true` (для API-job), которая кладёт копию спеки
+  `source.json` в `apps/api/src/generated/`, и её покрывает существующий
+  `COPY apps/api`. Альтернатива — копировать `contract/generated/openapi.yaml`.
 
 Черновик `openapi-ts.config.ts` (проверен в прогоне, пути адаптированы):
 
@@ -266,15 +270,19 @@ export default defineConfig([
 ])
 ```
 
+Фактический конфиг в репозитории немного отличается: web-job задаёт
+`source: false`, API-job — `source: true`; см. `openapi-ts.config.ts`.
+
 ### Коммитить ли сгенерированное
 
 Рекомендация: **коммитить** `openapi.yaml` и TS-артефакты, а в CI добавить
 проверку дрейфа (`npm run generate && git diff --exit-code`).
 
-- Плюсы: CI (`ci.yml`: lint → typecheck → test → build → smoke) и Docker
-  (`npm ci` + `COPY . .`) работают без шага генерации. Ревьюер Хекслета видит
-  OpenAPI в репозитории. Изменения контракта видны в diff PR. Проверка дрейфа
-  ловит ручные правки сгенерированного.
+- Плюсы: CI (`ci.yml`: проверка дрейфа генерации → lint → typecheck → test →
+  build → smoke → e2e; отдельно Docker build & smoke) и Docker (`npm ci` +
+  `COPY . .`) работают без шага генерации. Ревьюер Хекслета видит OpenAPI в
+  репозитории. Изменения контракта видны в diff PR. Проверка дрейфа ловит
+  ручные правки сгенерированного.
 - Минусы: шум в diff. Без проверки дрейфа артефакты могут разойтись с `.tsp`.
 - Альтернатива: не коммитить, добавить `generated/` в `.gitignore` и запускать
   `generate` перед `typecheck`/`test`/`build`/`dev` (хуки `pre*` или явный шаг
