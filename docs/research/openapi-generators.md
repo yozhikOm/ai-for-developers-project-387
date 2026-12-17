@@ -247,7 +247,7 @@ Workspace-пакет (`packages/contract`, `workspaces: ["apps/*", "packages/*"]
   `output.source: true` кладёт копию спеки `source.json` в каталог вывода
   (`apps/api/src/generated/`), и её покрывает существующий `COPY apps/api`.
 
-Черновик `openapi-ts.config.ts` (проверен в прогоне, пути адаптированы):
+Черновик `openapi-ts.config.ts` (проверен в прогоне, пути адаптированы; в репозитории добавлен `output.source` — см. фактический `openapi-ts.config.ts`):
 
 ```ts
 import { defineConfig } from '@hey-api/openapi-ts'
@@ -255,12 +255,12 @@ import { defineConfig } from '@hey-api/openapi-ts'
 export default defineConfig([
   {
     input: './contract/generated/openapi.yaml',
-    output: { path: './apps/web/src/api/generated', module: { extension: '.ts' } },
+    output: { path: './apps/web/src/api/generated', module: { extension: '.ts' }, source: false },
     plugins: ['@hey-api/client-fetch', '@hey-api/typescript', '@hey-api/sdk'],
   },
   {
     input: './contract/generated/openapi.yaml',
-    output: { path: './apps/api/src/generated', module: { extension: '.ts' } },
+    output: { path: './apps/api/src/generated', module: { extension: '.ts' }, source: true },
     plugins: ['@hey-api/typescript', 'fastify'],
   },
 ])
